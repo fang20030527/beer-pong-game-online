@@ -12,7 +12,7 @@
   <meta property="og:image" content="assets/social-preview.svg">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="assets/css/site.css">
+  <link rel="stylesheet" href="assets/css/site.css?v=20260723-4">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -42,7 +42,7 @@
             "name": "Can I play Beer Pong on mobile?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Yes. The page scales to mobile screens, although WebGL performance and touch behavior depend on the device and browser."
+              "text": "Yes. The page scales to mobile screens, although game performance and touch behavior depend on the device and browser."
             }
           },
           {
@@ -50,7 +50,7 @@
             "name": "Do I need to download anything?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "No. The game runs in a supported browser through the embedded itch.io WebGL player."
+              "text": "No. The game runs in a supported browser through Miniplay's official embedded player."
             }
           }
         ]
@@ -78,20 +78,20 @@
   <main>
     <section class="game-section" id="play" aria-labelledby="game-title">
       <div class="game-status">
-        <span class="game-status__signal"><i aria-hidden="true"></i><span data-game-status>Loading WebGL game…</span></span>
+        <span class="game-status__signal"><i aria-hidden="true"></i><span data-game-status>Loading browser game…</span></span>
         <button data-fullscreen type="button">Fullscreen ↗</button>
       </div>
       <div class="game-shell" data-game-shell>
         <iframe
           data-game-frame
-          title="Beer Pong WebGL game"
-          src="https://html-classic.itch.zone/html/1067484/Beer%20Pong%20WebGL/index.html?v=1782672279"
-          allow="autoplay; fullscreen *; gamepad; gyroscope; accelerometer"
+          title="Beer Pong browser game"
+          src="https://www.miniplay.com/embed/beer-pong"
+          allow="autoplay; fullscreen"
           allowfullscreen
           scrolling="no"></iframe>
         <p class="game-fallback" data-game-fallback hidden>
           Game taking too long?
-          <a href="https://splashingspray.itch.io/beer-pong">Open it on itch.io</a>.
+          <a href="https://www.miniplay.com/game/beer-pong">Open it on Miniplay</a>.
         </p>
       </div>
 
@@ -111,7 +111,7 @@
       </div>
     </section>
 
-    <aside class="ad-slot" aria-label="Advertisement"><span>Advertisement</span></aside>
+    <aside class="ad-slot" aria-label="Advertisement"></aside>
 
     <section class="games-section" id="more-games" aria-labelledby="more-games-title">
       <div class="section-heading">
@@ -174,7 +174,7 @@
       </header>
       <section>
         <h3>Start with the controls</h3>
-        <p>The browser version begins as soon as the WebGL player finishes loading. Use the on-screen control shown by the game to line up a throw. A good first round is about observation rather than speed. Watch where the ball starts, how the aiming motion changes, and how much arc the first shot creates. On a phone or tablet, use deliberate touches and avoid dragging outside the game frame. On a computer, keep the pointer movement smooth. Click or tap inside the frame once to give the game focus.</p>
+        <p>The browser version begins as soon as the embedded player finishes loading. Use the on-screen control shown by the game to line up a throw. A good first round is about observation rather than speed. Watch where the ball starts, how the aiming motion changes, and how much arc the first shot creates. On a phone or tablet, use deliberate touches and avoid dragging outside the game frame. On a computer, keep the pointer movement smooth. Click or tap inside the frame once to give the game focus.</p>
         <p>Every miss is useful information. Note whether the ball landed short, sailed long, or passed to one side. Change one part of the next attempt instead of changing angle and power together. Small corrections make it easier to understand the game's physics and build a repeatable release.</p>
       </section>
       <section>
@@ -200,11 +200,11 @@
         </details>
         <details>
           <summary>Can I play Beer Pong on mobile?</summary>
-          <p>Yes. The page scales to mobile screens, although WebGL performance and touch behavior depend on the device and browser.</p>
+          <p>Yes. The page scales to mobile screens, although game performance and touch behavior depend on the device and browser.</p>
         </details>
         <details>
           <summary>Do I need to download anything?</summary>
-          <p>No. The game runs in a supported browser through the embedded itch.io WebGL player.</p>
+          <p>No. The game runs in a supported browser through Miniplay's official embedded player.</p>
         </details>
       </section>
       <p class="responsible-note">This page presents Beer Pong as a virtual skill game. Playing it does not require alcohol or real-world drinking, and the challenge is designed around timing, observation, and accurate control.</p>

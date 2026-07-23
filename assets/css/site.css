@@ -265,6 +265,8 @@ footer {
 }
 
 .game-shell {
+  --miniplay-toolbar-height: 50px;
+
   position: relative;
   aspect-ratio: 16 / 9;
   overflow: hidden;
@@ -288,8 +290,10 @@ footer {
 }
 
 .game-shell iframe {
+  position: absolute;
+  inset: 0 auto auto 0;
   width: 100%;
-  height: 100%;
+  height: calc(100% + var(--miniplay-toolbar-height));
   display: block;
   border: 0;
   background: #111;
@@ -301,9 +305,25 @@ footer {
   background: #000;
 }
 
+.game-shell:fullscreen::after {
+  content: "";
+  position: absolute;
+  z-index: 3;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: var(--miniplay-toolbar-height);
+  pointer-events: none;
+  background: #000;
+}
+
 .game-shell:fullscreen iframe {
+  position: absolute;
+  top: calc(50% + 25px);
+  left: 50%;
   width: min(100vw, calc(100vh * 1.7778));
-  height: min(100vh, calc(100vw / 1.7778));
+  height: calc(min(100vh, calc(100vw / 1.7778)) + var(--miniplay-toolbar-height));
+  transform: translate(-50%, -50%);
 }
 
 .game-fallback {
@@ -399,27 +419,6 @@ footer {
 .ad-slot {
   min-height: 7.5rem;
   margin: 2rem 0 6rem;
-  display: grid;
-  place-items: center;
-  color: #6e665f;
-  border: 1px dashed #4d3c35;
-  font-size: 0.6rem;
-  letter-spacing: 0.17em;
-  text-transform: uppercase;
-}
-
-.ad-slot span {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.6rem;
-}
-
-.ad-slot span::before,
-.ad-slot span::after {
-  content: "";
-  width: 2rem;
-  height: 1px;
-  background: #4d3c35;
 }
 
 .games-section,

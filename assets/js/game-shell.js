@@ -17,7 +17,7 @@ export function createGameShellController({
 
   function markLoaded() {
     clearTimer(timerId);
-    status.textContent = "Live / WebGL";
+    status.textContent = "Live / Browser";
     fallback.hidden = true;
   }
 

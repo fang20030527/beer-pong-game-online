@@ -22,11 +22,12 @@ test("homepage exposes the required playable-first structure", async () => {
     cursor = next;
   }
 
-  assert.match(html, /<iframe[^>]+title="Beer Pong WebGL game"/s);
+  assert.match(html, /<iframe[^>]+title="Beer Pong browser game"/s);
   assert.match(
     html,
-    /https:\/\/html-classic\.itch\.zone\/html\/1067484\/Beer%20Pong%20WebGL\/index\.html\?v=1782672279/,
+    /https:\/\/www\.miniplay\.com\/embed\/beer-pong/,
   );
+  assert.match(html, /<aside class="ad-slot" aria-label="Advertisement"><\/aside>/);
   assert.doesNotMatch(html, />\s*PLAY NOW\s*</i);
 });
 
@@ -50,6 +51,9 @@ test("homepage wires accessible progressive enhancement", async () => {
   assert.equal((html.match(/data-game-slug=/g) ?? []).length, 6);
   assert.match(css, /prefers-reduced-motion:\s*reduce/);
   assert.match(css, /:focus-visible/);
+  assert.match(css, /--miniplay-toolbar-height:\s*50px/);
+  assert.match(css, /height:\s*calc\(100% \+ var\(--miniplay-toolbar-height\)\)/);
+  assert.match(css, /\.game-shell:fullscreen::after/);
   assert.match(script, /createGameShellController/);
   assert.match(script, /getGameBySlug/);
 });

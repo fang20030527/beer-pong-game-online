@@ -54,7 +54,7 @@ test("load event clears recovery state", () => {
   view.controller.start();
   view.timeout();
   view.listeners.get("load")();
-  assert.equal(view.status.textContent, "Live / WebGL");
+  assert.equal(view.status.textContent, "Live / Browser");
   assert.equal(view.fallback.hidden, true);
 });
 
