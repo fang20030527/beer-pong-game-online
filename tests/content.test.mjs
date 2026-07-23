@@ -36,3 +36,20 @@ test("homepage links to every supporting page", async () => {
     assert.match(html, new RegExp(`href="${path}"`));
   }
 });
+
+test("homepage wires accessible progressive enhancement", async () => {
+  const [html, css, script] = await Promise.all([
+    read("index.html"),
+    read("assets/css/site.css"),
+    read("assets/js/site.js"),
+  ]);
+
+  assert.match(html, /data-game-shell/);
+  assert.match(html, /data-game-grid/);
+  assert.match(html, /aria-live="polite"/);
+  assert.equal((html.match(/data-game-slug=/g) ?? []).length, 6);
+  assert.match(css, /prefers-reduced-motion:\s*reduce/);
+  assert.match(css, /:focus-visible/);
+  assert.match(script, /createGameShellController/);
+  assert.match(script, /getGameBySlug/);
+});
