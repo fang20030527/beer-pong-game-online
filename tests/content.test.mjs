@@ -53,3 +53,26 @@ test("homepage wires accessible progressive enhancement", async () => {
   assert.match(script, /createGameShellController/);
   assert.match(script, /getGameBySlug/);
 });
+
+test("guide has 600–700 words and responsible virtual-game language", async () => {
+  const html = await read("index.html");
+  const article = html.match(/<article id="how-to-play"[^>]*>([\s\S]*?)<\/article>/)?.[1] ?? "";
+  const visible = article
+    .replace(/<script[\s\S]*?<\/script>/g, " ")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&[a-z]+;/g, " ");
+  const words = visible.match(/[A-Za-z]+(?:['’-][A-Za-z]+)*/g) ?? [];
+
+  assert.ok(words.length >= 600 && words.length <= 700, `guide has ${words.length} words`);
+  assert.match(visible, /virtual skill game/i);
+  assert.match(visible, /does not require.*drinking/i);
+});
+
+test("structured data mirrors visible game and FAQ content", async () => {
+  const html = await read("index.html");
+
+  assert.match(html, /"@type":\s*"VideoGame"/);
+  assert.match(html, /"@type":\s*"FAQPage"/);
+  assert.match(html, /How do you aim in the Beer Pong game\?/);
+  assert.doesNotMatch(html, /rel="canonical"/);
+});

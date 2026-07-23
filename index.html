@@ -13,6 +13,51 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/css/site.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "VideoGame",
+        "name": "Beer Pong",
+        "description": "A free browser Beer Pong skill game focused on aiming and clearing a rack of cups.",
+        "applicationCategory": "Game",
+        "gamePlatform": "Web browser",
+        "playMode": "SinglePlayer",
+        "isAccessibleForFree": true
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "How do you aim in the Beer Pong game?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Use a consistent reference point, make one small adjustment after each miss, and repeat the release that produced your closest shot."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I play Beer Pong on mobile?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. The page scales to mobile screens, although WebGL performance and touch behavior depend on the device and browser."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Do I need to download anything?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. The game runs in a supported browser through the embedded itch.io WebGL player."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
   <script type="module" src="assets/js/site.js"></script>
 </head>
 <body>
@@ -128,8 +173,41 @@
         <h2>How to play Beer Pong online</h2>
       </header>
       <section>
-        <p>Learn the controls, build a repeatable throw, and discover the rules and variations that make every rack different.</p>
+        <h3>Start with the controls</h3>
+        <p>The browser version begins as soon as the WebGL player finishes loading. Use the on-screen control shown by the game to line up a throw. A good first round is about observation rather than speed. Watch where the ball starts, how the aiming motion changes, and how much arc the first shot creates. On a phone or tablet, use deliberate touches and avoid dragging outside the game frame. On a computer, keep the pointer movement smooth. Click or tap inside the frame once to give the game focus.</p>
+        <p>Every miss is useful information. Note whether the ball landed short, sailed long, or passed to one side. Change one part of the next attempt instead of changing angle and power together. Small corrections make it easier to understand the game's physics and build a repeatable release.</p>
       </section>
+      <section>
+        <h3>Understand the goal and scoring</h3>
+        <p>The objective is simple: send the ball into the cups arranged across the table and clear the rack. The embedded game communicates successful shots and the current round inside its own frame, so follow those prompts for the exact score and remaining attempts. This page does not add a separate score or change the game's rules. Its role is to keep the game easy to reach and explain the skills that help.</p>
+        <p>Real-world Beer Pong has many local rule sets, but a browser version can simplify them. Concentrate on the immediate goal displayed by the game instead of assuming that a house rule applies. If a cup disappears or the formation changes after a successful shot, use the new gaps as visual reference points. As the rack becomes smaller, accuracy matters more because there are fewer nearby cups to catch an imperfect throw.</p>
+      </section>
+      <section>
+        <h3>Improve your aim</h3>
+        <p>Choose one cup near the center for your first reference shot. Center targets make left-and-right errors easier to read. After the throw, compare the ball's path with the cup rim. If it crossed the correct line but missed long, reduce the release slightly. If it fell short, add a little more power while keeping the angle stable. For side misses, adjust horizontally and preserve the power that already produced the right distance.</p>
+        <p>Use the front rim, back rim, or a fixed mark on the table as an aiming cue. The best cue is the one you can find again before every attempt. Avoid chasing the moving ball with a last-second correction; a calm setup usually produces a cleaner result. When you sink a difficult cup, repeat the successful motion before experimenting. Consistency turns a lucky shot into a method.</p>
+      </section>
+      <section>
+        <h3>Popular Beer Pong variations</h3>
+        <p>The familiar triangle rack is only one way to organize a Beer Pong challenge. A solo practice round focuses on clearing a fixed rack with as few attempts as possible. A speed round adds time pressure and rewards quick recovery after a miss. A trick-shot challenge asks players to use a higher arc, a banked path, or another self-imposed constraint. These formats work well as personal goals even when the embedded game does not track them automatically.</p>
+        <p>In social versions, players often rearrange the remaining cups, count bounce shots differently, or agree on a final redemption round. Those are community traditions rather than universal rules. For a browser session, keep the variation simple: record the number of attempts, race a friend on the same device, or try to beat your previous cleanest rack. The competition comes from precision and improvement, not from drinking.</p>
+      </section>
+      <section>
+        <h3>Frequently asked questions</h3>
+        <details>
+          <summary>How do you aim in the Beer Pong game?</summary>
+          <p>Use a consistent reference point, make one small adjustment after each miss, and repeat the release that produced your closest shot.</p>
+        </details>
+        <details>
+          <summary>Can I play Beer Pong on mobile?</summary>
+          <p>Yes. The page scales to mobile screens, although WebGL performance and touch behavior depend on the device and browser.</p>
+        </details>
+        <details>
+          <summary>Do I need to download anything?</summary>
+          <p>No. The game runs in a supported browser through the embedded itch.io WebGL player.</p>
+        </details>
+      </section>
+      <p class="responsible-note">This page presents Beer Pong as a virtual skill game. Playing it does not require alcohol or real-world drinking, and the challenge is designed around timing, observation, and accurate control.</p>
     </article>
 
     <section class="categories-section" id="about" aria-labelledby="related-title">
