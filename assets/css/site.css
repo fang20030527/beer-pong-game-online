@@ -198,6 +198,19 @@ footer {
   text-transform: uppercase;
 }
 
+.support-nav a {
+  color: var(--muted);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+.support-nav a:hover {
+  color: var(--paper);
+}
+
 .game-section {
   padding-top: 1.7rem;
 }

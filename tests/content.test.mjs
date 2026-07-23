@@ -76,3 +76,22 @@ test("structured data mirrors visible game and FAQ content", async () => {
   assert.match(html, /How do you aim in the Beer Pong game\?/);
   assert.doesNotMatch(html, /rel="canonical"/);
 });
+
+test("supporting pages are complete and share navigation", async () => {
+  for (const path of ["about.html", "contact.html", "privacy.html", "terms.html"]) {
+    const html = await read(path);
+    assert.match(html, /<!doctype html>/i);
+    assert.match(html, /href="assets\/css\/site\.css"/);
+    assert.match(html, /href="index\.html"/);
+    assert.match(html, /<main[^>]+class="legal-page"/);
+    assert.doesNotMatch(html, /example\.com|TBD|TODO/i);
+  }
+});
+
+test("robots policy allows the static site to be crawled", async () => {
+  const robots = await read("robots.txt");
+
+  assert.match(robots, /User-agent: \*/);
+  assert.match(robots, /Allow: \//);
+  assert.doesNotMatch(robots, /Sitemap:/);
+});
