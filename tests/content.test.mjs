@@ -38,6 +38,43 @@ test("homepage links to every supporting page", async () => {
   }
 });
 
+test("every page loads the configured Google Analytics tag once", async () => {
+  for (const path of ["index.html", "about.html", "contact.html", "privacy.html", "terms.html"]) {
+    const html = await read(path);
+    assert.match(
+      html,
+      /<head>\s*<!-- Google tag \(gtag\.js\) -->/,
+      `${path} must place the Google tag immediately after <head>`,
+    );
+    assert.equal(
+      (html.match(/googletagmanager\.com\/gtag\/js\?id=G-TYTPY8BPVS/g) ?? []).length,
+      1,
+      `${path} must load the GA4 script once`,
+    );
+    assert.equal(
+      (html.match(/gtag\('config', 'G-TYTPY8BPVS'\)/g) ?? []).length,
+      1,
+      `${path} must configure the GA4 property once`,
+    );
+  }
+});
+
+test("every page loads the configured Microsoft Clarity tag once", async () => {
+  for (const path of ["index.html", "about.html", "contact.html", "privacy.html", "terms.html"]) {
+    const html = await read(path);
+    assert.equal(
+      (html.match(/xr0dksqqen/g) || []).length,
+      1,
+      `${path} must load the configured Clarity project once`,
+    );
+    assert.match(
+      html,
+      /<head>[\s\S]*https:\/\/www\.clarity\.ms\/tag\/[\s\S]*xr0dksqqen[\s\S]*<\/head>/,
+      `${path} must place the Clarity tag inside <head>`,
+    );
+  }
+});
+
 test("homepage wires accessible progressive enhancement", async () => {
   const [html, css, script] = await Promise.all([
     read("index.html"),
@@ -78,7 +115,10 @@ test("structured data mirrors visible game and FAQ content", async () => {
   assert.match(html, /"@type":\s*"VideoGame"/);
   assert.match(html, /"@type":\s*"FAQPage"/);
   assert.match(html, /How do you aim in the Beer Pong game\?/);
-  assert.doesNotMatch(html, /rel="canonical"/);
+  assert.match(
+    html,
+    /<link rel="canonical" href="https:\/\/www\.playbeerpong\.com\/">/,
+  );
 });
 
 test("supporting pages are complete and share navigation", async () => {
@@ -87,15 +127,39 @@ test("supporting pages are complete and share navigation", async () => {
     assert.match(html, /<!doctype html>/i);
     assert.match(html, /href="assets\/css\/site\.css"/);
     assert.match(html, /href="index\.html"/);
+    assert.match(
+      html,
+      new RegExp(
+        `<link rel="canonical" href="https://www\\.playbeerpong\\.com/${path}">`,
+      ),
+    );
     assert.match(html, /<main[^>]+class="legal-page"/);
     assert.doesNotMatch(html, /example\.com|TBD|TODO/i);
   }
 });
 
-test("robots policy allows the static site to be crawled", async () => {
-  const robots = await read("robots.txt");
+test("sitemap exposes every canonical page and is declared in robots.txt", async () => {
+  const [robots, sitemap] = await Promise.all([
+    read("robots.txt"),
+    read("sitemap.xml"),
+  ]);
+  const origin = "https://www.playbeerpong.com";
+  const canonicalUrls = [
+    `${origin}/`,
+    `${origin}/about.html`,
+    `${origin}/contact.html`,
+    `${origin}/privacy.html`,
+    `${origin}/terms.html`,
+  ];
 
   assert.match(robots, /User-agent: \*/);
   assert.match(robots, /Allow: \//);
-  assert.doesNotMatch(robots, /Sitemap:/);
+  assert.match(robots, new RegExp(`Sitemap: ${origin.replaceAll(".", "\\.")}/sitemap\\.xml`));
+  assert.match(sitemap, /^<\?xml version="1\.0" encoding="UTF-8"\?>/);
+  assert.match(sitemap, /<urlset xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9">/);
+
+  const submittedUrls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
+  assert.deepEqual(submittedUrls, canonicalUrls);
+  assert.doesNotMatch(sitemap, /\/index\.html/);
+  assert.doesNotMatch(sitemap, /<priority>|<changefreq>/);
 });
