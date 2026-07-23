@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Beer Pong Game Online — Play Free in Your Browser</title>
+  <meta name="description" content="Play Beer Pong online for free, learn the controls, improve your aim, and explore popular Beer Pong rules and variations.">
+  <meta name="theme-color" content="#090a09">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Beer Pong Game Online">
+  <meta property="og:description" content="Aim, throw, and clear every cup in this free browser Beer Pong game.">
+  <meta property="og:image" content="assets/social-preview.svg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/site.css">
+  <script type="module" src="assets/js/site.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#play">Skip to game</a>
+  <header class="site-header">
+    <a class="wordmark" href="index.html" aria-label="Beer Pong home">
+      <span>BEER</span><i aria-hidden="true"></i><span>PONG</span>
+    </a>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+    <nav id="site-nav" aria-label="Primary">
+      <a href="#play">Play</a>
+      <a href="#how-to-play">How to play</a>
+      <a href="#more-games">More games</a>
+      <a href="about.html">About</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="game-section" id="play" aria-labelledby="game-title">
+      <div class="game-status">
+        <span class="game-status__signal"><i aria-hidden="true"></i><span data-game-status>Loading WebGL game…</span></span>
+        <button data-fullscreen type="button">Fullscreen ↗</button>
+      </div>
+      <div class="game-shell" data-game-shell>
+        <iframe
+          data-game-frame
+          title="Beer Pong WebGL game"
+          src="https://html-classic.itch.zone/html/1067484/Beer%20Pong%20WebGL/index.html?v=1782672279"
+          allow="autoplay; fullscreen *; gamepad; gyroscope; accelerometer"
+          allowfullscreen
+          scrolling="no"></iframe>
+        <p class="game-fallback" data-game-fallback hidden>
+          Game taking too long?
+          <a href="https://splashingspray.itch.io/beer-pong">Open it on itch.io</a>.
+        </p>
+      </div>
+
+      <div class="hero-copy">
+        <div>
+          <p class="eyebrow">Browser arcade / Free play</p>
+          <h1 id="game-title">Free Beer Pong <em>Online Game</em></h1>
+        </div>
+        <div class="hero-copy__side">
+          <p>Aim, throw, and sink every cup. Play instantly in your browser—no download, no signup, just one more round.</p>
+        </div>
+      </div>
+    </section>
+
+    <aside class="ad-slot" aria-label="Advertisement"><span>Advertisement</span></aside>
+
+    <section class="games-section" id="more-games" aria-labelledby="more-games-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Keep playing / 06 picks</p>
+          <h2 id="more-games-title">More games to try</h2>
+        </div>
+      </div>
+      <div class="game-grid" data-game-grid></div>
+      <p class="notice" data-notice role="status" aria-live="polite"></p>
+    </section>
+
+    <article id="how-to-play" class="guide">
+      <header class="guide__intro">
+        <p class="eyebrow">Field manual / 01</p>
+        <h2>How to play Beer Pong online</h2>
+      </header>
+      <section>
+        <p>Learn the controls, build a repeatable throw, and discover the rules and variations that make every rack different.</p>
+      </section>
+    </article>
+
+    <section class="categories-section" id="about" aria-labelledby="related-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Browse the floor</p>
+          <h2 id="related-title">Explore more table games</h2>
+        </div>
+      </div>
+      <div class="category-grid"></div>
+    </section>
+  </main>
+
+  <footer>
+    <a class="footer-wordmark" href="index.html">BEER//PONG</a>
+    <nav aria-label="Footer">
+      <a href="about.html">About</a>
+      <a href="contact.html">Contact</a>
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="terms.html">Terms</a>
+    </nav>
+    <p>Virtual skill. Real accuracy.</p>
+  </footer>
+</body>
+</html>

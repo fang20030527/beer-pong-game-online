@@ -1,0 +1,38 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import test from "node:test";
+
+const read = (path) => readFile(new URL(`../${path}`, import.meta.url), "utf8");
+
+test("homepage exposes the required playable-first structure", async () => {
+  const html = await read("index.html");
+  const orderedMarkers = [
+    'id="play"',
+    "<h1",
+    'class="ad-slot"',
+    'id="more-games"',
+    'id="how-to-play"',
+    "<footer",
+  ];
+
+  let cursor = -1;
+  for (const marker of orderedMarkers) {
+    const next = html.indexOf(marker);
+    assert.ok(next > cursor, `${marker} must appear in page order`);
+    cursor = next;
+  }
+
+  assert.match(html, /<iframe[^>]+title="Beer Pong WebGL game"/s);
+  assert.match(
+    html,
+    /https:\/\/html-classic\.itch\.zone\/html\/1067484\/Beer%20Pong%20WebGL\/index\.html\?v=1782672279/,
+  );
+  assert.doesNotMatch(html, />\s*PLAY NOW\s*</i);
+});
+
+test("homepage links to every supporting page", async () => {
+  const html = await read("index.html");
+  for (const path of ["about.html", "contact.html", "privacy.html", "terms.html"]) {
+    assert.match(html, new RegExp(`href="${path}"`));
+  }
+});
