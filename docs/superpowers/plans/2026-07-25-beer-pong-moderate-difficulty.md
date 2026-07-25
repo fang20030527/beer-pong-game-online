@@ -117,9 +117,9 @@ export const GAME_CONFIG = Object.freeze({
     height: 0.11,
     rimTubeRadius: 0.004,
     wallRadius: 0.058,
-    wallHalfWidth: 0.014,
+    wallHalfWidth: 0.008,
     wallHalfHeight: 0.055,
-    wallHalfDepth: 0.008,
+    wallHalfDepth: 0.016,
     rimRestitution: 0.28,
     bottomRestitution: 0.12,
   }),
@@ -196,7 +196,7 @@ assert.ok(
 assert.ok(
   Math.abs(
     GAME_CONFIG.cup.wallRadius
-      - GAME_CONFIG.cup.wallHalfDepth
+      - GAME_CONFIG.cup.wallHalfWidth
       - GAME_CONFIG.sink.innerRadius,
   ) < 1e-9,
   "the physical inner wall must match the scoring radius",
