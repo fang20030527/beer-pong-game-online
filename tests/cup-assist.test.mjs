@@ -12,7 +12,7 @@ const options = Object.freeze({
 
 function createBall(overrides = {}) {
   return {
-    x: 0.05,
+    x: 0.07,
     y: 1.02,
     z: -0.64,
     velocity: { x: 0, y: -1.2, z: -1.7 },
@@ -31,8 +31,8 @@ test("descending near-cup trajectories receive horizontal correction", () => {
 
 test("the nearest predicted active cup is the only target", () => {
   const ball = createBall({ x: 0.04, z: -0.66 });
-  const left = { id: "left", x: -0.02, y: 0.9, z: -0.8 };
-  const right = { id: "right", x: 0.06, y: 0.9, z: -0.8 };
+  const left = { id: "left", x: -0.04, y: 0.9, z: -0.8 };
+  const right = { id: "right", x: 0.08, y: 0.9, z: -0.8 };
 
   const both = applyCupAssist(ball, [left, right], options);
   const rightOnly = applyCupAssist(ball, [right], options);
@@ -84,8 +84,8 @@ test("predicted good throws stay untouched inside the sink radius", () => {
 test("equally close cups do not create a directional bias", () => {
   const ball = createBall({ x: 0, z: -0.66 });
   const cups = [
-    { id: "left", x: -0.0625, y: 0.9, z: -0.8 },
-    { id: "right", x: 0.0625, y: 0.9, z: -0.8 },
+    { id: "left", x: -0.08, y: 0.9, z: -0.8 },
+    { id: "right", x: 0.08, y: 0.9, z: -0.8 },
   ];
 
   assert.deepEqual(applyCupAssist(ball, cups, options), ball.velocity);
