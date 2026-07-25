@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { GAME_CONFIG } from "./config.js";
 import { createRackPositions } from "./rack-layout.js";
 
 const COLORS = Object.freeze({
@@ -215,8 +216,9 @@ function createTable(scene, quality) {
 
 function createBall(scene, quality) {
   const group = new THREE.Group();
+  const radius = GAME_CONFIG.physics.ballRadius;
   const sphere = new THREE.Mesh(
-    new THREE.SphereGeometry(0.035, 24, 16),
+    new THREE.SphereGeometry(radius, 24, 16),
     new THREE.MeshStandardMaterial({
       color: 0xf7f5ef,
       roughness: 0.42,
@@ -227,7 +229,7 @@ function createBall(scene, quality) {
 
   const seamMaterial = new THREE.MeshBasicMaterial({ color: 0x8d8d8d });
   const seam = new THREE.Mesh(
-    new THREE.TorusGeometry(0.0352, 0.0007, 5, 28),
+    new THREE.TorusGeometry(radius + 0.0002, 0.0007, 5, 28),
     seamMaterial,
   );
   seam.rotation.x = Math.PI / 2;
@@ -238,21 +240,34 @@ function createBall(scene, quality) {
 
 function createCupMesh(quality) {
   const group = new THREE.Group();
+  const {
+    outerRadius,
+    bottomRadius,
+    height,
+    rimTubeRadius,
+  } = GAME_CONFIG.cup;
   const cupMaterial = new THREE.MeshStandardMaterial({
     color: COLORS.cup,
     roughness: 0.52,
     side: THREE.DoubleSide,
   });
   const body = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.052, 0.04, 0.11, 20, 1, true),
+    new THREE.CylinderGeometry(
+      outerRadius,
+      bottomRadius,
+      height,
+      20,
+      1,
+      true,
+    ),
     cupMaterial,
   );
   const rim = new THREE.Mesh(
-    new THREE.TorusGeometry(0.052, 0.004, 8, 24),
+    new THREE.TorusGeometry(outerRadius, rimTubeRadius, 8, 24),
     cupMaterial,
   );
   rim.rotation.x = Math.PI / 2;
-  rim.position.y = 0.055;
+  rim.position.y = height / 2;
   group.add(body, rim);
   group.traverse((object) => {
     if (!object.isMesh) return;

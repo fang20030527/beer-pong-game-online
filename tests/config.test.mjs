@@ -13,6 +13,14 @@ test("moderate difficulty uses a forgiving shared ball and cup scale", () => {
     GAME_CONFIG.physics.ballRadius < GAME_CONFIG.sink.innerRadius,
     "the ball must have useful clearance inside the scoring radius",
   );
+  assert.ok(
+    Math.abs(
+      GAME_CONFIG.cup.wallRadius
+        - GAME_CONFIG.cup.wallHalfDepth
+        - GAME_CONFIG.sink.innerRadius,
+    ) < 1e-9,
+    "the physical inner wall must match the scoring radius",
+  );
 });
 
 test("moderate controls provide finer aim and a longer charge window", () => {

@@ -1,4 +1,5 @@
 import { createEffects } from "./effects.js";
+import { GAME_CONFIG } from "./config.js";
 import {
   PHASES,
   createInitialGameState,
@@ -25,8 +26,8 @@ function requireElement(host, selector) {
 function createCupVolumes() {
   return createRackPositions().map((cup) => ({
     ...cup,
-    y: cup.y + 0.11,
-    innerRadius: 0.043,
+    y: cup.y + GAME_CONFIG.cup.height,
+    innerRadius: GAME_CONFIG.sink.innerRadius,
   }));
 }
 

@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { GAME_CONFIG } from "../assets/js/game/config.js";
 import { createPhysicsWorld } from "../assets/js/game/physics-world.js";
 import { createRackPositions } from "../assets/js/game/rack-layout.js";
 import { createSinkTracker } from "../assets/js/game/sink-detector.js";
@@ -50,13 +51,13 @@ test("a reachable legal throw can sink a cup in the physical rack", async () => 
   const physics = await createPhysicsWorld();
   const cups = createRackPositions().map((cup) => ({
     ...cup,
-    y: cup.y + 0.11,
-    innerRadius: 0.043,
+    y: cup.y + GAME_CONFIG.cup.height,
+    innerRadius: GAME_CONFIG.sink.innerRadius,
   }));
   const tracker = createSinkTracker(cups);
   let sunkCupId = null;
 
-  physics.launch({ yaw: 0, pitch: 0.42, speed: 4.8 });
+  physics.launch({ yaw: 0, pitch: 0.44, speed: 4.8 });
   for (let frame = 0; frame < 480 && !sunkCupId; frame += 1) {
     const observation = physics.step(1 / 60);
     sunkCupId = tracker.sample(observation.ball, frame * (1_000 / 60));

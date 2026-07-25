@@ -33,14 +33,26 @@ function createCup(world, position) {
     ),
   );
   const segments = 12;
-  const wallRadius = 0.05;
+  const {
+    wallRadius,
+    wallHalfWidth,
+    wallHalfHeight,
+    wallHalfDepth,
+    rimRestitution,
+    bottomRadius,
+    bottomRestitution,
+  } = GAME_CONFIG.cup;
 
   for (let index = 0; index < segments; index += 1) {
     const angle = (index / segments) * Math.PI * 2;
-    const wall = RAPIER.ColliderDesc.cuboid(0.014, 0.055, 0.008)
+    const wall = RAPIER.ColliderDesc.cuboid(
+      wallHalfWidth,
+      wallHalfHeight,
+      wallHalfDepth,
+    )
       .setTranslation(
         Math.cos(angle) * wallRadius,
-        0.055,
+        wallHalfHeight,
         Math.sin(angle) * wallRadius,
       )
       .setRotation({
@@ -50,14 +62,14 @@ function createCup(world, position) {
         w: Math.cos(-angle / 2),
       })
       .setFriction(0.35)
-      .setRestitution(0.38);
+      .setRestitution(rimRestitution);
     world.createCollider(wall, body);
   }
 
-  const bottom = RAPIER.ColliderDesc.cylinder(0.006, 0.04)
+  const bottom = RAPIER.ColliderDesc.cylinder(0.006, bottomRadius)
     .setTranslation(0, 0.006, 0)
     .setFriction(0.45)
-    .setRestitution(0.18);
+    .setRestitution(bottomRestitution);
   world.createCollider(bottom, body);
 
   return body;
