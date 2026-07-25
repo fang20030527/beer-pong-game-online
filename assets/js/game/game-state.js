@@ -22,9 +22,10 @@ function createCupIds() {
 
 export function chargeToSpeed(charge) {
   const normalizedCharge = clamp(charge, 0, 1);
+  const easedCharge = normalizedCharge ** GAME_CONFIG.throw.chargeExponent;
   return GAME_CONFIG.throw.minSpeed
     + (GAME_CONFIG.throw.maxSpeed - GAME_CONFIG.throw.minSpeed)
-      * normalizedCharge;
+      * easedCharge;
 }
 
 export function createInitialGameState() {

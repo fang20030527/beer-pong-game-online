@@ -8,8 +8,9 @@ export const GAME_CONFIG = Object.freeze({
     initialPitch: 0.48,
   }),
   throw: Object.freeze({
-    minSpeed: 4.8,
-    maxSpeed: 10.8,
+    minSpeed: 2.6,
+    maxSpeed: 8.8,
+    chargeExponent: 1.6,
     maxDurationMs: 8_000,
   }),
   physics: Object.freeze({

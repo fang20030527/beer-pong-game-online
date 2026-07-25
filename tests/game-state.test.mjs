@@ -27,6 +27,13 @@ test("aim and charge remain inside playable limits", () => {
   assert.equal(state.phase, PHASES.CHARGING);
 });
 
+test("short presses produce controlled throws before power ramps up", () => {
+  assert.equal(chargeToSpeed(0), 2.6);
+  assert.ok(chargeToSpeed(0.2) < 3.2);
+  assert.ok(chargeToSpeed(0.5) < 4.7);
+  assert.equal(chargeToSpeed(1), 8.8);
+});
+
 test("a released throw can resolve a sink", () => {
   let state = createInitialGameState();
   state = reduceGame(state, { type: "START_CHARGE" });
