@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { GAME_CONFIG } from "../assets/js/game/config.js";
 import { createRackPositions } from "../assets/js/game/rack-layout.js";
 
 test("the rack contains ten cups in four centered rows", () => {
@@ -18,4 +19,11 @@ test("the rack contains ten cups in four centered rows", () => {
     const center = cups.reduce((sum, cup) => sum + cup.x, 0) / cups.length;
     assert.ok(Math.abs(center) < 1e-9);
   }
+
+  const lastRow = rack.filter((cup) => cup.row === 4);
+  assert.equal(lastRow[1].x - lastRow[0].x, 0.125);
+  assert.ok(
+    lastRow.at(-1).x + GAME_CONFIG.cup.outerRadius < 0.62,
+    "the enlarged rack must remain on the table",
+  );
 });

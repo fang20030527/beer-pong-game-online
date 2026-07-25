@@ -1,10 +1,12 @@
+import { GAME_CONFIG } from "./config.js";
+
 const ROW_COUNTS = Object.freeze([1, 2, 3, 4]);
 
 export function createRackPositions({
-  centerZ = -0.82,
-  spacingX = 0.105,
-  spacingZ = 0.092,
-  y = 0.79,
+  centerZ = GAME_CONFIG.rack.centerZ,
+  spacingX = GAME_CONFIG.rack.spacingX,
+  spacingZ = GAME_CONFIG.rack.spacingZ,
+  y = GAME_CONFIG.rack.y,
 } = {}) {
   const cups = [];
 
