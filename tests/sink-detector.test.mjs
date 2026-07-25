@@ -61,3 +61,31 @@ test("leaving the cup before dwell time cancels the candidate", () => {
     null,
   );
 });
+
+function crossCup(tracker, startMs) {
+  tracker.sample(
+    { x: 0, y: 0.92, z: -0.8, velocityY: -1 },
+    startMs,
+  );
+  return tracker.sample(
+    { x: 0, y: 0.88, z: -0.8, velocityY: -1 },
+    startMs + 1,
+  );
+}
+
+test("a removed cup cannot score again", () => {
+  const tracker = createSinkTracker([cup], { dwellMs: 0 });
+
+  assert.equal(crossCup(tracker, 0), "cup-0");
+  tracker.removeCup("cup-0");
+  tracker.removeCup("cup-0");
+  assert.equal(crossCup(tracker, 10), null);
+});
+
+test("rack reset restores removed cup eligibility", () => {
+  const tracker = createSinkTracker([cup], { dwellMs: 0 });
+
+  tracker.removeCup("cup-0");
+  tracker.reset();
+  assert.equal(crossCup(tracker, 0), "cup-0");
+});

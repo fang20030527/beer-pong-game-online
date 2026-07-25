@@ -9,11 +9,14 @@ export function createSinkTracker(
   cups,
   { dwellMs = GAME_CONFIG.sink.dwellMs } = {},
 ) {
+  const initialCupIds = cups.map((cup) => cup.id);
+  let activeCupIds = new Set(initialCupIds);
   let previousBall = null;
   let candidates = new Map();
 
   function sample(ball, nowMs) {
     for (const cup of cups) {
+      if (!activeCupIds.has(cup.id)) continue;
       const inside = isInsideCup(ball, cup);
       const belowRim = ball.y < cup.y;
       const crossedDownward = previousBall
@@ -47,9 +50,11 @@ export function createSinkTracker(
   return {
     sample,
     removeCup(cupId) {
+      activeCupIds.delete(cupId);
       candidates.delete(cupId);
     },
     reset() {
+      activeCupIds = new Set(initialCupIds);
       previousBall = null;
       candidates = new Map();
     },
