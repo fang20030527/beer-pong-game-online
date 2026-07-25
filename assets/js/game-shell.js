@@ -1,40 +1,52 @@
 export function createGameShellController({
-  shell,
-  frame,
+  host,
   status,
   fallback,
+  loading,
+  retryButton,
   fullscreenButton,
-  setTimer = globalThis.setTimeout,
-  clearTimer = globalThis.clearTimeout,
+  mount,
   fullscreenEnabled = Boolean(globalThis.document?.fullscreenEnabled),
 }) {
-  let timerId;
+  let runtime = null;
 
-  function markSlow() {
-    status.textContent = "Game connection is taking longer than expected.";
-    fallback.hidden = false;
-  }
-
-  function markLoaded() {
-    clearTimer(timerId);
-    status.textContent = "Live / Browser";
+  async function start() {
+    fullscreenButton.hidden =
+      !fullscreenEnabled || typeof host.requestFullscreen !== "function";
+    status.textContent = "Loading local WebGL game…";
+    loading.hidden = false;
     fallback.hidden = true;
-  }
+    retryButton.hidden = true;
 
-  function start() {
-    fullscreenButton.hidden = !fullscreenEnabled || typeof shell.requestFullscreen !== "function";
-    frame.addEventListener("load", markLoaded);
-    timerId = setTimer(markSlow, 12_000);
+    try {
+      runtime?.destroy?.();
+      runtime = await mount(host);
+      loading.hidden = true;
+      status.textContent = "Live / Practice";
+      return true;
+    } catch {
+      loading.hidden = true;
+      fallback.hidden = false;
+      retryButton.hidden = false;
+      status.textContent = "The game could not start on this device.";
+      return false;
+    }
   }
 
   async function enterFullscreen() {
-    if (!fullscreenEnabled || typeof shell.requestFullscreen !== "function") {
+    if (!fullscreenEnabled || typeof host.requestFullscreen !== "function") {
       return false;
     }
-
-    await shell.requestFullscreen();
+    await host.requestFullscreen();
     return true;
   }
 
-  return { start, markLoaded, enterFullscreen };
+  return {
+    start,
+    enterFullscreen,
+    destroy() {
+      runtime?.destroy?.();
+      runtime = null;
+    },
+  };
 }

@@ -27,10 +27,15 @@
   <meta property="og:type" content="website">
   <meta property="og:title" content="Beer Pong Game Online">
   <meta property="og:description" content="Aim, throw, and clear every cup in this free browser Beer Pong game.">
-  <meta property="og:image" content="assets/social-preview.svg">
+  <meta property="og:image" content="https://www.playbeerpong.com/assets/og.png">
+  <meta property="og:image:width" content="1731">
+  <meta property="og:image:height" content="909">
+  <meta property="og:image:alt" content="A Beer Pong ball arcing toward ten red cups on a warm, low-poly bar table.">
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://www.playbeerpong.com/assets/og.png">
+  <meta name="twitter:image:alt" content="A Beer Pong ball arcing toward ten red cups on a warm, low-poly bar table.">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="assets/css/site.css?v=20260723-4">
+  <link rel="stylesheet" href="assets/css/site.css?v=20260725-1">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -68,7 +73,7 @@
             "name": "Do I need to download anything?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "No. The game runs in a supported browser through Miniplay's official embedded player."
+              "text": "No. This original WebGL throwing game runs directly on this website in a supported browser."
             }
           }
         ]
@@ -76,6 +81,7 @@
     ]
   }
   </script>
+  <script defer src="assets/dist/beer-pong-game.js"></script>
   <script type="module" src="assets/js/site.js"></script>
 </head>
 <body>
@@ -100,18 +106,87 @@
         <button data-fullscreen type="button">Fullscreen ↗</button>
       </div>
       <div class="game-shell" data-game-shell>
-        <iframe
-          data-game-frame
-          title="Beer Pong browser game"
-          src="https://www.miniplay.com/embed/beer-pong"
-          allow="autoplay; fullscreen"
-          allowfullscreen
-          scrolling="no"></iframe>
-        <p class="game-fallback" data-game-fallback hidden>
-          Game taking too long?
-          <a href="https://www.miniplay.com/game/beer-pong">Open it on Miniplay</a>.
-        </p>
+        <div class="game-stage" data-game-stage>
+          <canvas
+            class="game-canvas"
+            data-game-canvas
+            aria-label="Beer Pong throwing game"
+            aria-describedby="game-controls-help"></canvas>
+
+          <div class="game-hud">
+            <div class="game-metrics" aria-label="Current game statistics">
+              <span>Cups <strong data-cups-left>10</strong></span>
+              <span>Throws <strong data-throws>0</strong></span>
+              <span>Accuracy <strong data-accuracy>0%</strong></span>
+            </div>
+
+            <div class="game-actions" aria-label="Game settings">
+              <button type="button" data-pause>Pause</button>
+              <button type="button" data-mute aria-pressed="false">Sound on</button>
+              <button type="button" data-haptics aria-pressed="false">Vibration on</button>
+            </div>
+
+            <p class="aim-hint" aria-hidden="true">Drag to aim</p>
+            <div
+              class="power-meter"
+              data-power
+              role="progressbar"
+              aria-label="Throw power"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              aria-valuenow="0"><i></i></div>
+            <button class="charge-button" type="button" data-charge>
+              <span>Hold</span>
+              <small>to throw</small>
+            </button>
+          </div>
+
+          <div class="game-rotate" data-rotate-overlay hidden>
+            <i aria-hidden="true"></i>
+            <strong>Rotate your phone</strong>
+            <span>Beer Pong plays in landscape.</span>
+          </div>
+
+          <div class="game-pause" data-pause-overlay hidden>
+            <strong>Paused</strong>
+            <span>Take a breath. Your throw is waiting.</span>
+            <button type="button" data-resume>Resume game</button>
+          </div>
+
+          <div class="game-result" data-result hidden>
+            <span class="eyebrow">Practice complete</span>
+            <strong>Rack cleared</strong>
+            <p data-result-text></p>
+            <button type="button" data-reset>Play again</button>
+          </div>
+
+          <p
+            class="game-sr-status"
+            data-game-live-status
+            role="status"
+            aria-live="polite">Loading game</p>
+        </div>
+
+        <div class="game-load" data-game-load>
+          <span class="loading-ball" aria-hidden="true"></span>
+          <strong>Setting the table</strong>
+          <span>Preparing physics and bar lights…</span>
+        </div>
+
+        <div class="game-fallback" data-game-fallback hidden>
+          <strong>Game unavailable</strong>
+          <p>This device could not start the WebGL game.</p>
+          <div>
+            <button type="button" data-game-retry hidden>Try again</button>
+            <a href="https://splashingspray.itch.io/beer-pong">Open the source game on itch.io</a>
+          </div>
+        </div>
       </div>
+      <p id="game-controls-help" class="visually-hidden">
+        In landscape, drag the game view to aim. Hold and release the power
+        button to throw. On a computer, drag with the mouse and hold Space to
+        charge.
+      </p>
 
       <div class="hero-copy">
         <div>
@@ -192,12 +267,12 @@
       </header>
       <section>
         <h3>Start with the controls</h3>
-        <p>The browser version begins as soon as the embedded player finishes loading. Use the on-screen control shown by the game to line up a throw. A good first round is about observation rather than speed. Watch where the ball starts, how the aiming motion changes, and how much arc the first shot creates. On a phone or tablet, use deliberate touches and avoid dragging outside the game frame. On a computer, keep the pointer movement smooth. Click or tap inside the frame once to give the game focus.</p>
+        <p>The browser version begins as soon as the WebGL table finishes loading. Drag the view to adjust the dotted aiming path, then hold and release the power control to throw. A good first round is about observation rather than speed. Watch where the ball starts, how the aiming motion changes, and how much arc the first shot creates. On a phone or tablet, rotate to landscape and use deliberate touches. On a computer, keep pointer movement smooth and use Space to charge.</p>
         <p>Every miss is useful information. Note whether the ball landed short, sailed long, or passed to one side. Change one part of the next attempt instead of changing angle and power together. Small corrections make it easier to understand the game's physics and build a repeatable release.</p>
       </section>
       <section>
         <h3>Understand the goal and scoring</h3>
-        <p>The objective is simple: send the ball into the cups arranged across the table and clear the rack. The embedded game communicates successful shots and the current round inside its own frame, so follow those prompts for the exact score and remaining attempts. This page does not add a separate score or change the game's rules. Its role is to keep the game easy to reach and explain the skills that help.</p>
+        <p>The objective is simple: send the ball into the cups arranged across the table and clear the rack. The game tracks successful shots, throws, accuracy, and remaining cups in the heads-up display. A ball must cross the rim from above and settle inside before a shot counts. Clear all ten cups to finish the practice rack and review your result.</p>
         <p>Real-world Beer Pong has many local rule sets, but a browser version can simplify them. Concentrate on the immediate goal displayed by the game instead of assuming that a house rule applies. If a cup disappears or the formation changes after a successful shot, use the new gaps as visual reference points. As the rack becomes smaller, accuracy matters more because there are fewer nearby cups to catch an imperfect throw.</p>
       </section>
       <section>
@@ -207,7 +282,7 @@
       </section>
       <section>
         <h3>Popular Beer Pong variations</h3>
-        <p>The familiar triangle rack is only one way to organize a Beer Pong challenge. A solo practice round focuses on clearing a fixed rack with as few attempts as possible. A speed round adds time pressure and rewards quick recovery after a miss. A trick-shot challenge asks players to use a higher arc, a banked path, or another self-imposed constraint. These formats work well as personal goals even when the embedded game does not track them automatically.</p>
+        <p>The familiar triangle rack is only one way to organize a Beer Pong challenge. A solo practice round focuses on clearing a fixed rack with as few attempts as possible. A speed round adds time pressure and rewards quick recovery after a miss. A trick-shot challenge asks players to use a higher arc, a banked path, or another self-imposed constraint. These formats work well as personal goals even when the game does not track them automatically.</p>
         <p>In social versions, players often rearrange the remaining cups, count bounce shots differently, or agree on a final redemption round. Those are community traditions rather than universal rules. For a browser session, keep the variation simple: record the number of attempts, race a friend on the same device, or try to beat your previous cleanest rack. The competition comes from precision and improvement, not from drinking.</p>
       </section>
       <section>
@@ -222,7 +297,7 @@
         </details>
         <details>
           <summary>Do I need to download anything?</summary>
-          <p>No. The game runs in a supported browser through Miniplay's official embedded player.</p>
+          <p>No. This original WebGL throwing game runs directly on this website in a supported browser.</p>
         </details>
       </section>
       <p class="responsible-note">This page presents Beer Pong as a virtual skill game. Playing it does not require alcohol or real-world drinking, and the challenge is designed around timing, observation, and accurate control.</p>

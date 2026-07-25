@@ -22,11 +22,18 @@ test("homepage exposes the required playable-first structure", async () => {
     cursor = next;
   }
 
-  assert.match(html, /<iframe[^>]+title="Beer Pong browser game"/s);
   assert.match(
     html,
-    /https:\/\/www\.miniplay\.com\/embed\/beer-pong/,
+    /<canvas[^>]+data-game-canvas[^>]+aria-label="Beer Pong throwing game"/s,
   );
+  assert.match(
+    html,
+    /<script defer src="assets\/dist\/beer-pong-game\.js"><\/script>/,
+  );
+  assert.match(html, /data-charge/);
+  assert.match(html, /data-rotate-overlay/);
+  assert.match(html, /data-result/);
+  assert.doesNotMatch(html, /<iframe[^>]+(?:miniplay|itch\.zone)/s);
   assert.match(html, /<aside class="ad-slot" aria-label="Advertisement"><\/aside>/);
   assert.doesNotMatch(html, />\s*PLAY NOW\s*</i);
 });
@@ -88,11 +95,27 @@ test("homepage wires accessible progressive enhancement", async () => {
   assert.equal((html.match(/data-game-slug=/g) ?? []).length, 6);
   assert.match(css, /prefers-reduced-motion:\s*reduce/);
   assert.match(css, /:focus-visible/);
-  assert.match(css, /--miniplay-toolbar-height:\s*50px/);
-  assert.match(css, /height:\s*calc\(100% \+ var\(--miniplay-toolbar-height\)\)/);
-  assert.match(css, /\.game-shell:fullscreen::after/);
+  assert.match(css, /\.game-canvas/);
+  assert.match(css, /\.game-hud/);
+  assert.match(css, /\.game-rotate/);
+  assert.match(css, /env\(safe-area-inset-right\)/);
   assert.match(script, /createGameShellController/);
+  assert.match(script, /BeerPongGame/);
   assert.match(script, /getGameBySlug/);
+});
+
+test("site copy describes the local game and source truthfully", async () => {
+  const [home, about, privacy] = await Promise.all([
+    read("index.html"),
+    read("about.html"),
+    read("privacy.html"),
+  ]);
+
+  assert.doesNotMatch(home, /Miniplay's official embedded player/i);
+  assert.doesNotMatch(about, /embedded player/i);
+  assert.doesNotMatch(privacy, /embedded third-party game/i);
+  assert.match(about, /original WebGL throwing game/i);
+  assert.match(privacy, /game settings remain on this device/i);
 });
 
 test("guide has 600–700 words and responsible virtual-game language", async () => {

@@ -1,10 +1,19 @@
 {
   "name": "beer-pong-game-online",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
   "scripts": {
+    "build": "npm run build:game && node scripts/build-site.mjs",
+    "build:game": "esbuild assets/js/game/main.js --bundle --format=iife --target=es2020 --minify --sourcemap --outfile=assets/dist/beer-pong-game.js",
     "test": "node --test",
     "filter-backlinks": "node scripts/filter-backlinks.mjs"
+  },
+  "dependencies": {
+    "@dimforge/rapier3d-compat": "0.19.3",
+    "three": "0.185.1"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.1"
   }
 }

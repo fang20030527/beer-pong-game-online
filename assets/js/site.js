@@ -31,18 +31,42 @@ function setupCards(cards, notice) {
   }
 }
 
-function setupGameShell({ shell, frame, status, fallback, fullscreenButton }) {
-  if (!shell || !frame || !status || !fallback || !fullscreenButton) return;
+function setupGameShell({
+  shell,
+  status,
+  fallback,
+  loading,
+  retryButton,
+  fullscreenButton,
+}) {
+  if (
+    !shell
+    || !status
+    || !fallback
+    || !loading
+    || !retryButton
+    || !fullscreenButton
+  ) {
+    return;
+  }
 
   const controller = createGameShellController({
-    shell,
-    frame,
+    host: shell,
     status,
     fallback,
+    loading,
+    retryButton,
     fullscreenButton,
+    mount: (host) => {
+      if (!globalThis.BeerPongGame?.mount) {
+        throw new Error("Game bundle is unavailable.");
+      }
+      return globalThis.BeerPongGame.mount(host);
+    },
   });
 
   controller.start();
+  retryButton.addEventListener("click", () => controller.start());
   fullscreenButton.addEventListener("click", async () => {
     try {
       await controller.enterFullscreen();
@@ -65,9 +89,10 @@ function initialize() {
 
   setupGameShell({
     shell: document.querySelector("[data-game-shell]"),
-    frame: document.querySelector("[data-game-frame]"),
     status: document.querySelector("[data-game-status]"),
     fallback: document.querySelector("[data-game-fallback]"),
+    loading: document.querySelector("[data-game-load]"),
+    retryButton: document.querySelector("[data-game-retry]"),
     fullscreenButton: document.querySelector("[data-fullscreen]"),
   });
 }
