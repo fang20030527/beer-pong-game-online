@@ -1,5 +1,7 @@
 import { GAME_CONFIG } from "./config.js";
 
+const TARGET_TIE_EPSILON = 1e-6;
+
 function finite(...values) {
   return values.every(Number.isFinite);
 }
@@ -28,6 +30,7 @@ function findTarget(ball, cups, {
   gravity,
 }) {
   let target = null;
+  let runnerUpDistance = Number.POSITIVE_INFINITY;
 
   for (const cup of cups) {
     if (!finite(cup?.x, cup?.y, cup?.z)) continue;
@@ -42,25 +45,36 @@ function findTarget(ball, cups, {
       cup.x - predictedX,
       cup.z - predictedZ,
     );
-    if (
-      distance > captureRadius
-      || (target && distance >= target.distance)
-    ) {
+    if (distance > captureRadius) continue;
+    if (target && distance >= target.distance) {
+      runnerUpDistance = Math.min(runnerUpDistance, distance);
       continue;
     }
+    if (target) runnerUpDistance = target.distance;
     target = { cup, distance, predictedX, predictedZ, time };
   }
 
+  if (
+    target
+    && runnerUpDistance - target.distance <= TARGET_TIE_EPSILON
+  ) {
+    return null;
+  }
   return target;
 }
 
 function correctVelocity(original, target, {
   captureRadius,
+  deadZoneRadius,
   maxAcceleration,
   maxCorrectionSpeed,
   timestep,
 }) {
-  const weight = 1 - target.distance / captureRadius;
+  const normalizedDistance =
+    (target.distance - deadZoneRadius)
+    / (captureRadius - deadZoneRadius);
+  const weight =
+    4 * normalizedDistance * (1 - normalizedDistance);
   const wanted = limitVector(
     ((target.cup.x - target.predictedX) / target.time) * weight,
     ((target.cup.z - target.predictedZ) / target.time) * weight,
@@ -85,6 +99,7 @@ export function applyCupAssist(
   {
     enabled = GAME_CONFIG.assist.enabled,
     captureRadius = GAME_CONFIG.assist.captureRadius,
+    deadZoneRadius = GAME_CONFIG.sink.innerRadius,
     maxHeight = GAME_CONFIG.assist.maxHeight,
     maxAcceleration = GAME_CONFIG.assist.maxAcceleration,
     maxCorrectionSpeed = GAME_CONFIG.assist.maxCorrectionSpeed,
@@ -109,6 +124,7 @@ export function applyCupAssist(
       original.y,
       original.z,
       captureRadius,
+      deadZoneRadius,
       maxHeight,
       maxAcceleration,
       maxCorrectionSpeed,
@@ -118,6 +134,8 @@ export function applyCupAssist(
     || original.y >= 0
     || gravity >= 0
     || captureRadius <= 0
+    || deadZoneRadius < 0
+    || deadZoneRadius >= captureRadius
     || maxHeight <= 0
     || maxAcceleration <= 0
     || maxCorrectionSpeed <= 0
@@ -128,6 +146,7 @@ export function applyCupAssist(
 
   const settings = {
     captureRadius,
+    deadZoneRadius,
     maxHeight,
     maxAcceleration,
     maxCorrectionSpeed,
@@ -135,6 +154,6 @@ export function applyCupAssist(
     timestep,
   };
   const target = findTarget(ball, cups, settings);
-  if (!target) return original;
+  if (!target || target.distance <= deadZoneRadius) return original;
   return correctVelocity(original, target, settings);
 }

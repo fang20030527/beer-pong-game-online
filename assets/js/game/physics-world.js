@@ -1,5 +1,6 @@
 import RAPIER from "@dimforge/rapier3d-compat";
 import { GAME_CONFIG } from "./config.js";
+import { applyCupAssist } from "./cup-assist.js";
 import { createRackPositions } from "./rack-layout.js";
 
 const READY_POSITION = Object.freeze({ x: 0, y: 0.92, z: 0.92 });
@@ -120,7 +121,9 @@ function isOutOfBounds({ x, y, z }) {
     || z > PLAY_BOUNDS.maxZ;
 }
 
-export async function createPhysicsWorld() {
+export async function createPhysicsWorld({
+  assistEnabled = GAME_CONFIG.assist.enabled,
+} = {}) {
   await RAPIER.init();
 
   const world = new RAPIER.World({
@@ -133,8 +136,11 @@ export async function createPhysicsWorld() {
   createTable(world);
   const ballBody = createBall(world);
   const eventQueue = new RAPIER.EventQueue(true);
+  const cupPositions = new Map(
+    createRackPositions().map((position) => [position.id, position]),
+  );
   const cups = new Map(
-    createRackPositions().map((position) => [
+    cupPositions.values().map((position) => [
       position.id,
       createCup(world, position),
     ]),
@@ -166,6 +172,18 @@ export async function createPhysicsWorld() {
     let steps = 0;
 
     while (accumulator >= GAME_CONFIG.physics.timestep && steps < 5) {
+      if (assistEnabled && ballBody.isEnabled()) {
+        const ball = copyBallSample(ballBody);
+        const rimPositions = [...cups.keys()].map((cupId) => {
+          const position = cupPositions.get(cupId);
+          return {
+            ...position,
+            y: position.y + GAME_CONFIG.cup.height,
+          };
+        });
+        const velocity = applyCupAssist(ball, rimPositions);
+        ballBody.setLinvel(velocity, true);
+      }
       world.step(eventQueue);
       accumulator -= GAME_CONFIG.physics.timestep;
       steps += 1;
@@ -205,6 +223,9 @@ export async function createPhysicsWorld() {
     },
     setBallTranslation(position) {
       ballBody.setTranslation(position, true);
+    },
+    setBallVelocity(velocity) {
+      ballBody.setLinvel(velocity, true);
     },
     getActiveCupIds() {
       return [...cups.keys()];

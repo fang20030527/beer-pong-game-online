@@ -13,8 +13,11 @@ function createCupVolumes() {
   }));
 }
 
-async function simulateThrow({ yaw, pitch, speed }) {
-  const physics = await createPhysicsWorld();
+async function simulateThrow(
+  { yaw, pitch, speed },
+  { assistEnabled = true } = {},
+) {
+  const physics = await createPhysicsWorld({ assistEnabled });
   const tracker = createSinkTracker(createCupVolumes());
   let sunkCupId = null;
 
@@ -102,4 +105,46 @@ test("nearby central throws provide multiple physical sink solutions", async () 
     results.filter(Boolean).length >= 4,
     "expected at least four nearby physical sink solutions",
   );
+});
+
+test("light assistance converts a deterministic near miss into a sink", async () => {
+  const throwConfig = { yaw: 0, pitch: 0.42, speed: 4.9 };
+
+  assert.equal(
+    await simulateThrow(throwConfig, { assistEnabled: false }),
+    null,
+  );
+  assert.ok(await simulateThrow(throwConfig));
+});
+
+async function sampleCupApproach({
+  assistEnabled,
+  removeTarget = false,
+}) {
+  const physics = await createPhysicsWorld({ assistEnabled });
+  physics.launch({ yaw: 0, pitch: 0.48, speed: 4.8 });
+  if (removeTarget) physics.removeCup("cup-0");
+  physics.setBallTranslation({ x: 0.05, y: 1.02, z: -0.64 });
+  physics.setBallVelocity({ x: 0, y: -1.2, z: -1.7 });
+  physics.step(1 / 60);
+  const sample = physics.getBallSample();
+  physics.dispose();
+  return sample;
+}
+
+test("physics applies assist only toward active cups", async () => {
+  const assisted = await sampleCupApproach({ assistEnabled: true });
+  const unassisted = await sampleCupApproach({ assistEnabled: false });
+  const removed = await sampleCupApproach({
+    assistEnabled: true,
+    removeTarget: true,
+  });
+
+  assert.ok(assisted.velocity.x < unassisted.velocity.x);
+  assert.ok(assisted.velocity.z < unassisted.velocity.z);
+  assert.ok(
+    Math.abs(assisted.velocity.y - unassisted.velocity.y) < 1e-9,
+  );
+  assert.ok(Math.abs(removed.velocity.x - unassisted.velocity.x) < 1e-9);
+  assert.ok(Math.abs(removed.velocity.z - unassisted.velocity.z) < 1e-9);
 });

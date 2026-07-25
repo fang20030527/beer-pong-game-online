@@ -75,6 +75,22 @@ test("correction obeys acceleration and speed limits", () => {
   assert.equal(corrected.y, ball.velocity.y);
 });
 
+test("predicted good throws stay untouched inside the sink radius", () => {
+  const ball = createBall({ x: 0, z: -0.6704 });
+
+  assert.deepEqual(applyCupAssist(ball, [cup], options), ball.velocity);
+});
+
+test("equally close cups do not create a directional bias", () => {
+  const ball = createBall({ x: 0, z: -0.66 });
+  const cups = [
+    { id: "left", x: -0.0625, y: 0.9, z: -0.8 },
+    { id: "right", x: 0.0625, y: 0.9, z: -0.8 },
+  ];
+
+  assert.deepEqual(applyCupAssist(ball, cups, options), ball.velocity);
+});
+
 test("disabled or non-finite input is a numerical no-op", () => {
   const ball = createBall();
 
