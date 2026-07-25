@@ -28,6 +28,12 @@ export function chargeToSpeed(charge) {
       * easedCharge;
 }
 
+export function elapsedToCharge(elapsedMs) {
+  const cycleMs = GAME_CONFIG.throw.chargeCycleMs;
+  const cycle = (Math.max(0, elapsedMs) % cycleMs) / cycleMs;
+  return cycle <= 0.5 ? cycle * 2 : (1 - cycle) * 2;
+}
+
 export function createInitialGameState() {
   return {
     phase: PHASES.READY,

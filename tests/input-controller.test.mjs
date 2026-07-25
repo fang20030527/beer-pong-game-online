@@ -20,7 +20,7 @@ test("dragging the aim surface emits normalized aim deltas", () => {
   });
 
   assert.deepEqual(output.actions, [
-    { type: "AIM_DELTA", yaw: 0.08, pitch: 0.04 },
+    { type: "AIM_DELTA", yaw: 0.06, pitch: 0.03 },
   ]);
 });
 

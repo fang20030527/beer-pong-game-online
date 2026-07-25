@@ -1,4 +1,5 @@
-const AIM_SENSITIVITY = 0.002;
+import { GAME_CONFIG } from "./config.js";
+
 const round = (value) => Math.round(value * 1_000) / 1_000;
 
 function isInteractiveTarget(target) {
@@ -31,10 +32,10 @@ export function createInputController({
     event.preventDefault?.();
 
     const yaw = round(
-      (event.clientX - previousPoint.x) * AIM_SENSITIVITY,
+      (event.clientX - previousPoint.x) * GAME_CONFIG.aim.sensitivity,
     );
     const pitch = round(
-      (previousPoint.y - event.clientY) * AIM_SENSITIVITY,
+      (previousPoint.y - event.clientY) * GAME_CONFIG.aim.sensitivity,
     );
     previousPoint = { x: event.clientX, y: event.clientY };
     emit({ type: "AIM_DELTA", yaw, pitch });

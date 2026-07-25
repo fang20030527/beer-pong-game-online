@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { GAME_CONFIG } from "./config.js";
+import { chargeToSpeed } from "./game-state.js";
 import { createRackPositions } from "./rack-layout.js";
 
 const COLORS = Object.freeze({
@@ -298,7 +299,7 @@ function createAimGuide(scene) {
   return {
     line,
     update(aim, charge) {
-      const speed = 4.8 + charge * 6;
+      const speed = chargeToSpeed(charge);
       const velocity = {
         x: Math.sin(aim.yaw) * Math.cos(aim.pitch) * speed,
         y: Math.sin(aim.pitch) * speed,
@@ -310,7 +311,9 @@ function createAimGuide(scene) {
         attribute.setXYZ(
           index,
           velocity.x * time,
-          0.92 + velocity.y * time - 4.905 * time * time,
+          0.92
+            + velocity.y * time
+            + 0.5 * GAME_CONFIG.physics.gravity * time * time,
           0.92 + velocity.z * time,
         );
       }

@@ -3,6 +3,7 @@ import { GAME_CONFIG } from "./config.js";
 import {
   PHASES,
   createInitialGameState,
+  elapsedToCharge,
   reduceGame,
 } from "./game-state.js";
 import { createHud } from "./hud.js";
@@ -227,10 +228,9 @@ async function mount(host) {
     previousTime = now;
 
     if (state.phase === PHASES.CHARGING) {
-      const cycle = ((now - chargeStartedAt) % 1_500) / 1_500;
       commit({
         type: "SET_CHARGE",
-        charge: cycle <= 0.5 ? cycle * 2 : (1 - cycle) * 2,
+        charge: elapsedToCharge(now - chargeStartedAt),
       });
     }
 

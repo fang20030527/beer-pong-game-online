@@ -4,6 +4,7 @@ import {
   PHASES,
   chargeToSpeed,
   createInitialGameState,
+  elapsedToCharge,
   reduceGame,
 } from "../assets/js/game/game-state.js";
 
@@ -32,6 +33,14 @@ test("short presses produce controlled throws before power ramps up", () => {
   assert.ok(chargeToSpeed(0.2) < 3.2);
   assert.ok(chargeToSpeed(0.5) < 4.7);
   assert.equal(chargeToSpeed(1), 8.8);
+});
+
+test("charge rises and falls over a two-second cycle", () => {
+  assert.equal(elapsedToCharge(0), 0);
+  assert.equal(elapsedToCharge(500), 0.5);
+  assert.equal(elapsedToCharge(1_000), 1);
+  assert.equal(elapsedToCharge(1_500), 0.5);
+  assert.equal(elapsedToCharge(2_000), 0);
 });
 
 test("a released throw can resolve a sink", () => {
