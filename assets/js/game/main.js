@@ -17,6 +17,10 @@ import {
 import { createRackPositions } from "./rack-layout.js";
 import { createSceneRenderer } from "./scene-renderer.js";
 import { createSinkTracker } from "./sink-detector.js";
+import {
+  SINK_REPORT_STATUS,
+  classifySinkReport,
+} from "./sink-report.js";
 
 function requireElement(host, selector) {
   const element = host.querySelector(selector);
@@ -175,14 +179,19 @@ async function mount(host) {
   hud.render(state);
 
   function resolveThrow(observation, now) {
-    const sunkCupId = sinkTracker.sample(observation.ball, now);
-    const timedOut = now - flightStartedAt >= 8_000;
+    const reportedCupId = sinkTracker.sample(observation.ball, now);
+    const sinkReport = classifySinkReport(
+      reportedCupId,
+      physics.getActiveCupIds(),
+    );
+    const timedOut =
+      now - flightStartedAt >= GAME_CONFIG.throw.maxDurationMs;
     const settled =
       now - flightStartedAt > 800
       && ballSpeed(observation.ball) < 0.08;
 
     if (
-      !sunkCupId
+      sinkReport.status === SINK_REPORT_STATUS.NONE
       && !observation.outOfBounds
       && !timedOut
       && !settled
@@ -191,7 +200,8 @@ async function mount(host) {
     }
 
     commit({ type: "BEGIN_RESOLUTION" });
-    if (sunkCupId) {
+    if (sinkReport.status === SINK_REPORT_STATUS.VALID) {
+      const sunkCupId = sinkReport.cupId;
       physics.removeCup(sunkCupId);
       sceneRenderer.removeCup(sunkCupId);
       sinkTracker.removeCup(sunkCupId);
