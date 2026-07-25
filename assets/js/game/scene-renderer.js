@@ -1,4 +1,8 @@
 import * as THREE from "three";
+import {
+  CAMERA_VIEW,
+  getCameraFrame,
+} from "./camera-view.js";
 import { GAME_CONFIG } from "./config.js";
 import { chargeToSpeed } from "./game-state.js";
 import { createRackPositions } from "./rack-layout.js";
@@ -357,9 +361,22 @@ export function createSceneRenderer({
   scene.background = new THREE.Color(0x211c18);
   scene.fog = new THREE.Fog(0x211c18, 3.1, 7.2);
 
-  const camera = new THREE.PerspectiveCamera(54, 16 / 9, 0.02, 20);
-  camera.position.set(0, 1.16, 1.55);
-  camera.lookAt(0, 0.85, -0.75);
+  const camera = new THREE.PerspectiveCamera(
+    CAMERA_VIEW.fov,
+    16 / 9,
+    0.02,
+    20,
+  );
+  camera.position.set(
+    CAMERA_VIEW.position.x,
+    CAMERA_VIEW.position.y,
+    CAMERA_VIEW.position.z,
+  );
+  camera.lookAt(
+    CAMERA_VIEW.initialTarget.x,
+    CAMERA_VIEW.initialTarget.y,
+    CAMERA_VIEW.initialTarget.z,
+  );
 
   scene.add(new THREE.HemisphereLight(0xdfc9a7, 0x292420, 1.55));
   const keyLight = new THREE.DirectionalLight(0xffd29a, 2.2);
@@ -414,18 +431,14 @@ export function createSceneRenderer({
 
   function updateCamera(ballSample, aim, elapsedSeconds) {
     if (reducedMotion) return;
-    const ballInFront = ballSample.position.z < 0.84;
-    const followX = ballInFront
-      ? ballSample.position.x * 0.08
-      : Math.sin(aim.yaw) * 0.04;
+    const frame = getCameraFrame(ballSample, aim);
     camera.position.x +=
-      (followX - camera.position.x) * Math.min(1, elapsedSeconds * 4);
+      (frame.followX - camera.position.x)
+      * Math.min(1, elapsedSeconds * 4);
     camera.lookAt(
-      ballInFront ? ballSample.position.x * 0.08 : Math.sin(aim.yaw) * 0.18,
-      ballInFront
-        ? 0.84 + Math.max(0, ballSample.position.y - 0.84) * 0.05
-        : 0.78 + aim.pitch * 0.15,
-      -0.75,
+      frame.target.x,
+      frame.target.y,
+      frame.target.z,
     );
   }
 
