@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test"
+    "test": "node --test",
+    "filter-backlinks": "node scripts/filter-backlinks.mjs"
   }
 }
