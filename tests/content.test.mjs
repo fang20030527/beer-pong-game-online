@@ -104,6 +104,17 @@ test("homepage wires accessible progressive enhancement", async () => {
   assert.match(script, /getGameBySlug/);
 });
 
+test("the embedded game stage can shrink with a phone-width shell", async () => {
+  const css = await read("assets/css/site.css");
+  const stageRule = css.match(/\.game-stage\s*\{([^}]*)\}/)?.[1] ?? "";
+
+  assert.match(
+    stageRule,
+    /min-height:\s*0/,
+    "the stage must not exceed its aspect-ratio shell on narrow screens",
+  );
+});
+
 test("site copy describes the local game and source truthfully", async () => {
   const [home, about, privacy] = await Promise.all([
     read("index.html"),
