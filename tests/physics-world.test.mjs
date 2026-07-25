@@ -85,15 +85,15 @@ test("a reachable legal throw can sink a cup in the physical rack", async () => 
 
 test("nearby central throws provide multiple physical sink solutions", async () => {
   const throws = [
-    { yaw: -0.03, pitch: 0.48, speed: 4.8 },
-    { yaw: 0, pitch: 0.48, speed: 4.8 },
-    { yaw: 0.03, pitch: 0.48, speed: 4.8 },
-    { yaw: -0.03, pitch: 0.48, speed: 5.0 },
-    { yaw: 0, pitch: 0.48, speed: 5.0 },
-    { yaw: 0.03, pitch: 0.48, speed: 5.0 },
-    { yaw: -0.03, pitch: 0.48, speed: 5.1 },
-    { yaw: 0, pitch: 0.48, speed: 5.1 },
-    { yaw: 0.03, pitch: 0.48, speed: 5.1 },
+    { yaw: -0.06, pitch: 0.48, speed: 5.0 },
+    { yaw: -0.045, pitch: 0.46, speed: 4.9 },
+    { yaw: -0.03, pitch: 0.46, speed: 4.9 },
+    { yaw: -0.015, pitch: 0.46, speed: 4.7 },
+    { yaw: 0, pitch: 0.46, speed: 4.7 },
+    { yaw: 0.015, pitch: 0.46, speed: 4.7 },
+    { yaw: 0.03, pitch: 0.46, speed: 4.9 },
+    { yaw: 0.045, pitch: 0.46, speed: 4.9 },
+    { yaw: 0.06, pitch: 0.48, speed: 5.0 },
   ];
   const results = [];
 
@@ -102,18 +102,15 @@ test("nearby central throws provide multiple physical sink solutions", async () 
   }
 
   assert.ok(
-    results.filter(Boolean).length >= 4,
-    "expected at least four nearby physical sink solutions",
+    results.filter(Boolean).length >= 6,
+    "expected at least six nearby physical sink solutions",
   );
 });
 
-test("light assistance converts a deterministic near miss into a sink", async () => {
+test("larger cups sink a previous near miss without assistance", async () => {
   const throwConfig = { yaw: 0, pitch: 0.42, speed: 4.9 };
 
-  assert.equal(
-    await simulateThrow(throwConfig, { assistEnabled: false }),
-    null,
-  );
+  assert.ok(await simulateThrow(throwConfig, { assistEnabled: false }));
   assert.ok(await simulateThrow(throwConfig));
 });
 
