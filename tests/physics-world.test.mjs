@@ -5,6 +5,30 @@ import { createPhysicsWorld } from "../assets/js/game/physics-world.js";
 import { createRackPositions } from "../assets/js/game/rack-layout.js";
 import { createSinkTracker } from "../assets/js/game/sink-detector.js";
 
+function createCupVolumes() {
+  return createRackPositions().map((cup) => ({
+    ...cup,
+    y: cup.y + GAME_CONFIG.cup.height,
+    innerRadius: GAME_CONFIG.sink.innerRadius,
+  }));
+}
+
+async function simulateThrow({ yaw, pitch, speed }) {
+  const physics = await createPhysicsWorld();
+  const tracker = createSinkTracker(createCupVolumes());
+  let sunkCupId = null;
+
+  physics.launch({ yaw, pitch, speed });
+  for (let frame = 0; frame < 480 && !sunkCupId; frame += 1) {
+    const observation = physics.step(1 / 60);
+    sunkCupId = tracker.sample(observation.ball, frame * (1_000 / 60));
+    if (observation.outOfBounds) break;
+  }
+
+  physics.dispose();
+  return sunkCupId;
+}
+
 test("launch advances the ball toward the rack", async () => {
   const physics = await createPhysicsWorld();
   const ready = physics.getBallSample();
@@ -48,25 +72,34 @@ test("out-of-bounds balls reset and cups can be removed", async () => {
 });
 
 test("a reachable legal throw can sink a cup in the physical rack", async () => {
-  const physics = await createPhysicsWorld();
-  const cups = createRackPositions().map((cup) => ({
-    ...cup,
-    y: cup.y + GAME_CONFIG.cup.height,
-    innerRadius: GAME_CONFIG.sink.innerRadius,
-  }));
-  const tracker = createSinkTracker(cups);
-  let sunkCupId = null;
-
-  physics.launch({ yaw: 0, pitch: 0.44, speed: 4.8 });
-  for (let frame = 0; frame < 480 && !sunkCupId; frame += 1) {
-    const observation = physics.step(1 / 60);
-    sunkCupId = tracker.sample(observation.ball, frame * (1_000 / 60));
-    if (observation.outOfBounds) break;
-  }
-
+  const sunkCupId = await simulateThrow({ yaw: 0, pitch: 0.44, speed: 4.8 });
+  const cups = createCupVolumes();
   assert.ok(
     cups.some((cup) => cup.id === sunkCupId),
     "expected the throw to settle inside a physical cup",
   );
-  physics.dispose();
+});
+
+test("nearby central throws provide multiple physical sink solutions", async () => {
+  const throws = [
+    { yaw: -0.03, pitch: 0.48, speed: 4.8 },
+    { yaw: 0, pitch: 0.48, speed: 4.8 },
+    { yaw: 0.03, pitch: 0.48, speed: 4.8 },
+    { yaw: -0.03, pitch: 0.48, speed: 5.0 },
+    { yaw: 0, pitch: 0.48, speed: 5.0 },
+    { yaw: 0.03, pitch: 0.48, speed: 5.0 },
+    { yaw: -0.03, pitch: 0.48, speed: 5.1 },
+    { yaw: 0, pitch: 0.48, speed: 5.1 },
+    { yaw: 0.03, pitch: 0.48, speed: 5.1 },
+  ];
+  const results = [];
+
+  for (const throwConfig of throws) {
+    results.push(await simulateThrow(throwConfig));
+  }
+
+  assert.ok(
+    results.filter(Boolean).length >= 4,
+    "expected at least four nearby physical sink solutions",
+  );
 });

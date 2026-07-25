@@ -16,7 +16,7 @@ test("moderate difficulty uses a forgiving shared ball and cup scale", () => {
   assert.ok(
     Math.abs(
       GAME_CONFIG.cup.wallRadius
-        - GAME_CONFIG.cup.wallHalfDepth
+        - GAME_CONFIG.cup.wallHalfWidth
         - GAME_CONFIG.sink.innerRadius,
     ) < 1e-9,
     "the physical inner wall must match the scoring radius",
