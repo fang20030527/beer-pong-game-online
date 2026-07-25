@@ -39,8 +39,15 @@ export const GAME_CONFIG = Object.freeze({
     ballRadius: 0.028,
     ballMass: 0.0027,
   }),
+  assist: Object.freeze({
+    enabled: true,
+    captureRadius: 0.095,
+    maxHeight: 0.22,
+    maxAcceleration: 3.0,
+    maxCorrectionSpeed: 0.55,
+  }),
   sink: Object.freeze({
-    innerRadius: 0.050,
-    dwellMs: 100,
+    innerRadius: 0.054,
+    dwellMs: 50,
   }),
 });

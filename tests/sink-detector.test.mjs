@@ -11,7 +11,7 @@ const cup = {
   innerRadius: GAME_CONFIG.sink.innerRadius,
 };
 
-test("a downward crossing scores after the moderate dwell window", () => {
+test("a downward crossing scores after the simple dwell window", () => {
   const tracker = createSinkTracker([cup]);
 
   assert.equal(
@@ -23,7 +23,11 @@ test("a downward crossing scores after the moderate dwell window", () => {
     null,
   );
   assert.equal(
-    tracker.sample({ x: 0, y: 0.84, z: -0.8, velocityY: 0 }, 135),
+    tracker.sample({ x: 0, y: 0.85, z: -0.8, velocityY: -0.3 }, 75),
+    null,
+  );
+  assert.equal(
+    tracker.sample({ x: 0, y: 0.84, z: -0.8, velocityY: 0 }, 81),
     "cup-0",
   );
 });
