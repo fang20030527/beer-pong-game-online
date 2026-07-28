@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "npm run build:game && node scripts/build-site.mjs",
+    "build": "npm run build:game && npm run generate:content && node scripts/build-site.mjs",
     "build:game": "esbuild assets/js/game/main.js --bundle --format=iife --target=es2020 --minify --sourcemap --outfile=assets/dist/beer-pong-game.js",
     "generate:content": "node scripts/generate-content-pages.mjs",
     "test": "node --test",

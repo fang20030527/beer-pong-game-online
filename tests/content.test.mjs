@@ -222,6 +222,11 @@ test("sitemap exposes every canonical page and is declared in robots.txt", async
   const origin = "https://www.playbeerpong.com";
   const canonicalUrls = [
     `${origin}/`,
+    `${origin}/how-to-play/`,
+    `${origin}/rules/`,
+    `${origin}/aim-tips/`,
+    `${origin}/variations/`,
+    `${origin}/beer-pong-setup/`,
     `${origin}/about.html`,
     `${origin}/contact.html`,
     `${origin}/privacy.html`,
@@ -238,4 +243,17 @@ test("sitemap exposes every canonical page and is declared in robots.txt", async
   assert.deepEqual(submittedUrls, canonicalUrls);
   assert.doesNotMatch(sitemap, /\/index\.html/);
   assert.doesNotMatch(sitemap, /<priority>|<changefreq>/);
+});
+
+test("production build copies every clean guide route", async () => {
+  const buildScript = await read("scripts/build-site.mjs");
+  for (const route of [
+    "how-to-play",
+    "rules",
+    "aim-tips",
+    "variations",
+    "beer-pong-setup",
+  ]) {
+    assert.match(buildScript, new RegExp(`"${route}"`));
+  }
 });

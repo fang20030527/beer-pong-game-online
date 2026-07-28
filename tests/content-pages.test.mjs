@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtemp, readFile } from "node:fs/promises";
+import { access, mkdtemp, readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
@@ -146,6 +146,10 @@ test("renderer emits canonical metadata, navigation, and valid shared schemas", 
     graph[2].mainEntity.map(({ name }) => name),
     page.faqs.map(({ question }) => question),
   );
+  assert.deepEqual(
+    graph[2].mainEntity.map(({ acceptedAnswer }) => acceptedAnswer.text),
+    page.faqs.map(({ answer }) => answer),
+  );
 });
 
 test("generator writes each route to its directory index", async () => {
@@ -155,6 +159,30 @@ test("generator writes each route to its directory index", async () => {
   for (const { slug, h1 } of CONTENT_PAGES) {
     const html = await readFile(join(root, slug, "index.html"), "utf8");
     assert.match(html, new RegExp(`<h1>${h1}</h1>`));
+  }
+});
+
+test("every generated root-relative link resolves locally", async () => {
+  const projectRoot = new URL("../", import.meta.url);
+
+  for (const { slug } of CONTENT_PAGES) {
+    const html = await readFile(new URL(`../${slug}/index.html`, import.meta.url), "utf8");
+    const hrefs = [...html.matchAll(/href="([^"]+)"/g)]
+      .map((match) => match[1])
+      .filter((href) => href.startsWith("/"));
+
+    for (const href of hrefs) {
+      const pathname = new URL(href, "https://www.playbeerpong.com").pathname;
+      const localPath = pathname === "/"
+        ? "index.html"
+        : pathname.endsWith("/")
+          ? `${pathname.slice(1)}index.html`
+          : pathname.slice(1);
+      await assert.doesNotReject(
+        access(new URL(localPath, projectRoot)),
+        `${slug} has a broken link to ${href}`,
+      );
+    }
   }
 });
 

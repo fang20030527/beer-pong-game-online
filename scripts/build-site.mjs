@@ -14,6 +14,14 @@ const rootFiles = [
   "sitemap.xml",
 ];
 
+const routeDirectories = [
+  "how-to-play",
+  "rules",
+  "aim-tips",
+  "variations",
+  "beer-pong-setup",
+];
+
 async function prepareOutput() {
   await rm(new URL("../dist/", import.meta.url), {
     recursive: true,
@@ -26,6 +34,13 @@ async function prepareOutput() {
 async function copyStaticSite() {
   for (const file of rootFiles) {
     await cp(new URL(file, projectRoot), new URL(file, clientDirectory));
+  }
+  for (const directory of routeDirectories) {
+    await cp(
+      new URL(`${directory}/`, projectRoot),
+      new URL(`${directory}/`, clientDirectory),
+      { recursive: true },
+    );
   }
   await cp(
     new URL("assets/", projectRoot),
