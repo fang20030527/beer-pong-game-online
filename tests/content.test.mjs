@@ -11,6 +11,7 @@ test("homepage exposes the required playable-first structure", async () => {
     "<h1",
     'class="ad-slot"',
     'id="more-games"',
+    'class="guide-hub"',
     'id="how-to-play"',
     "<footer",
   ];
@@ -45,8 +46,38 @@ test("homepage links to every supporting page", async () => {
   }
 });
 
+test("homepage exposes the five-guide content hub", async () => {
+  const html = await read("index.html");
+  const links = [
+    ["/how-to-play/", "How to Play"],
+    ["/rules/", "Rules"],
+    ["/aim-tips/", "Aim Tips"],
+    ["/variations/", "Variations"],
+    ["/beer-pong-setup/", "Setup"],
+  ];
+
+  assert.match(
+    html,
+    /<section class="guide-hub"[^>]+aria-labelledby="guide-hub-title"/,
+  );
+  for (const [href, label] of links) {
+    assert.match(html, new RegExp(`href="${href}"[\\s\\S]*${label}`));
+  }
+});
+
 test("every page loads the configured Google Analytics tag once", async () => {
-  for (const path of ["index.html", "about.html", "contact.html", "privacy.html", "terms.html"]) {
+  for (const path of [
+    "index.html",
+    "how-to-play/index.html",
+    "rules/index.html",
+    "aim-tips/index.html",
+    "variations/index.html",
+    "beer-pong-setup/index.html",
+    "about.html",
+    "contact.html",
+    "privacy.html",
+    "terms.html",
+  ]) {
     const html = await read(path);
     assert.match(
       html,
@@ -67,7 +98,18 @@ test("every page loads the configured Google Analytics tag once", async () => {
 });
 
 test("every page loads the configured Microsoft Clarity tag once", async () => {
-  for (const path of ["index.html", "about.html", "contact.html", "privacy.html", "terms.html"]) {
+  for (const path of [
+    "index.html",
+    "how-to-play/index.html",
+    "rules/index.html",
+    "aim-tips/index.html",
+    "variations/index.html",
+    "beer-pong-setup/index.html",
+    "about.html",
+    "contact.html",
+    "privacy.html",
+    "terms.html",
+  ]) {
     const html = await read(path);
     assert.equal(
       (html.match(/xr0dksqqen/g) || []).length,
@@ -129,7 +171,7 @@ test("site copy describes the local game and source truthfully", async () => {
   assert.match(privacy, /game settings remain on this device/i);
 });
 
-test("guide has 600–700 words and responsible virtual-game language", async () => {
+test("homepage guide is a concise responsible summary linking to the full guide", async () => {
   const html = await read("index.html");
   const article = html.match(/<article id="how-to-play"[^>]*>([\s\S]*?)<\/article>/)?.[1] ?? "";
   const visible = article
@@ -138,17 +180,17 @@ test("guide has 600–700 words and responsible virtual-game language", async ()
     .replace(/&[a-z]+;/g, " ");
   const words = visible.match(/[A-Za-z]+(?:['’-][A-Za-z]+)*/g) ?? [];
 
-  assert.ok(words.length >= 600 && words.length <= 700, `guide has ${words.length} words`);
+  assert.ok(words.length >= 180 && words.length <= 320, `guide has ${words.length} words`);
   assert.match(visible, /virtual skill game/i);
   assert.match(visible, /does not require.*drinking/i);
+  assert.match(article, /href="\/how-to-play\/"/);
 });
 
-test("structured data mirrors visible game and FAQ content", async () => {
+test("homepage structured data describes the playable game", async () => {
   const html = await read("index.html");
 
   assert.match(html, /"@type":\s*"VideoGame"/);
-  assert.match(html, /"@type":\s*"FAQPage"/);
-  assert.match(html, /How do you aim in the Beer Pong game\?/);
+  assert.doesNotMatch(html, /"@type":\s*"FAQPage"/);
   assert.match(
     html,
     /<link rel="canonical" href="https:\/\/www\.playbeerpong\.com\/">/,
