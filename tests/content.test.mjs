@@ -65,6 +65,27 @@ test("homepage exposes the five-guide content hub", async () => {
   }
 });
 
+test("homepage game copy links naturally to every specialist guide", async () => {
+  const html = await read("index.html");
+  const gameSection = html.match(
+    /<section class="game-section"[\s\S]*?<\/section>/,
+  )?.[0] ?? "";
+  const guideIntro = gameSection.match(
+    /<p class="game-guide-intro">([\s\S]*?)<\/p>/,
+  )?.[1] ?? "";
+
+  assert.ok(guideIntro, "the game section must include its guide introduction");
+  for (const href of [
+    "/how-to-play/",
+    "/rules/",
+    "/aim-tips/",
+    "/variations/",
+    "/beer-pong-setup/",
+  ]) {
+    assert.match(guideIntro, new RegExp(`href="${href}"`));
+  }
+});
+
 test("every page loads the configured Google Analytics tag once", async () => {
   for (const path of [
     "index.html",

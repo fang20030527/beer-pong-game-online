@@ -653,6 +653,27 @@ footer {
   text-transform: uppercase;
 }
 
+.game-guide-intro {
+  max-width: 78ch;
+  margin: 0;
+  padding: 2rem 0 0;
+  color: var(--paper-dim);
+  font-size: 0.98rem;
+  line-height: 1.8;
+}
+
+.game-guide-intro a {
+  color: var(--hot-bright);
+  font-weight: 750;
+  text-decoration-color: rgb(255 112 78 / 0.55);
+  text-underline-offset: 0.2em;
+}
+
+.game-guide-intro a:hover {
+  color: var(--paper);
+  text-decoration-color: currentColor;
+}
+
 .ad-slot {
   min-height: 7.5rem;
   margin: 2rem 0 6rem;
